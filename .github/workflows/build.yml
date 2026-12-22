@@ -1,0 +1,28 @@
+
+name: Build DNSTT Server
+
+on:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Go
+        uses: actions/setup-go@v5
+        with:
+          go-version-file: go.mod
+
+      - name: Build Server
+        run: |
+          cd dnstt-server
+          go build -o dnstt-server
+
+      - name: Upload Binary
+        uses: actions/upload-artifact@v4
+        with:
+          name: dnstt-server-linux
+          path: dnstt-server/dnstt-server
