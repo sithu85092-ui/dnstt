@@ -1,0 +1,45 @@
+name: Generate DNSTT Keys
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  generate:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout private repository
+        uses: actions/checkout@v4
+
+      - name: Setup Go
+        uses: actions/setup-go@v5
+        with:
+          go-version: "1.24"
+
+      - name: Get DNSTT source
+        run: |
+          git clone --branch plugin --depth 1 \
+            https://github.com/sithu85092-ui/dnstt.git source
+
+      - name: Build server
+        run: |
+          cd source
+          go build -o dnstt-server ./dnstt-server
+
+      - name: Generate keys
+        run: |
+          mkdir -p output
+          ./source/dnstt-server \
+            -gen-key \
+            -privkey-file output/server.key \
+            -pubkey-file output/server.pub
+
+      - name: Upload keys
+        uses: actions/upload-artifact@v4
+        with:
+          name: dnstt-keypair
+          path: output/
+          retention-days: 1
